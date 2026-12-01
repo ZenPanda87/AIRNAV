@@ -57,6 +57,16 @@
         h('tbody', {}, ups.map(u => h('tr', {}, h('td', {}, fmtDate(u.date)), h('td', {}, badge(u.kind, 'info')), h('td', { class: 'wrap' }, u.progress || ''), h('td', {}, u.progress_pct ?? ''), h('td', {}, fmtDate(u.new_target)), h('td', {}, u.by_name || '')))))
         : h('p', { class: 'k-help' }, 'Belum ada pembaruan.')) });
   }
+  /** Teks panjang dipotong 6 baris; klik untuk membuka/menutup (teks lengkap tetap ikut CSV & cetak). */
+  function clampText(s) {
+    s = s || ''; if (s.length < 260) return s;
+    const box = h('div', { class: 'k-clamp', title: 'Klik untuk membuka/menutup' }, s);
+    const more = h('a', { class: 'k-clamp-more' }, 'selengkapnya ▾');
+    const toggle = () => { const o = box.classList.toggle('open'); more.textContent = o ? 'tutup ▴' : 'selengkapnya ▾'; };
+    box.onclick = toggle; more.onclick = toggle;
+    const wrap = h('div', {}, box, more); wrap.dataset.text = s; return wrap;
+  }
+
   function temuanPage(c, params, actions) {
     return KCRUD.page({
       id: 'temuan', title: 'Temuan & tindak lanjut (CAP)', table: 'findings', perm: 'TEMUAN', domain: 'PENGAWASAN', itemName: 'temuan', order: ['status', true, 'target_date', true],
@@ -69,17 +79,19 @@
       rowClass: r => isOverdue(r) ? 'row-danger' : r.status === 'CLOSED' ? 'row-ok' : '',
       fields: [
         { k: 'event_id', l: 'Kegiatan pengawasan', t: 'ref', ref: { table: 'oversight_events', anyUnit: true, label: r => `${r.organizer} — ${r.title}`, order: ['start_date', false] }, list: false, csv: true, render: r => r.oversight_events ? `${r.oversight_events.organizer} — ${r.oversight_events.title}` : '' },
-        { k: 'source', l: 'Sumber', t: 'list', opts: KREF.ORGANIZERS.concat(['Safety Patrol', 'Pemeriksaan APAR', 'Testing Keamanan']), list: true, render: r => r.source || (r.oversight_events || {}).organizer || '' },
-        { k: 'year', l: 'Tahun', t: 'number', def: new Date().getFullYear() }, { k: 'field', l: 'Bidang', t: 'select', opts: KREF.FIELDS, list: true },
-        { k: 'pq_no', l: 'No. PQ', list: true }, { k: 'regulation_ref', l: 'Referensi regulasi' }, { k: 'protocol_item', l: 'Protocol item' },
-        { k: 'finding', l: 'Temuan yang harus ditindaklanjuti', t: 'textarea', req: true, list: true, cls: 'wrap' }, { k: 'recommendation', l: 'Rekomendasi', t: 'textarea' },
-        { k: 'risk_index', l: 'Risk index', ph: 'mis. 3D' }, { k: 'cap', l: 'Corrective Action Plan (CAP)', t: 'textarea', list: true, cls: 'wrap' },
-        { k: 'pic', l: 'PIC', t: 'list', opts: KREF.PIC_LIST, list: true },
+        { k: 'source', l: 'Sumber', t: 'list', opts: KREF.ORGANIZERS.concat(['Safety Patrol', 'Pemeriksaan APAR', 'Testing Keamanan']), list: true, w: '96px', render: r => r.source || (r.oversight_events || {}).organizer || '' },
+        { k: 'year', l: 'Tahun', t: 'number', def: new Date().getFullYear() }, { k: 'field', l: 'Bidang', t: 'select', opts: KREF.FIELDS, list: true, cls: 'center', w: '64px' },
+        { k: 'pq_no', l: 'No. PQ', list: true, cls: 'nowrap', w: '84px' }, { k: 'regulation_ref', l: 'Referensi regulasi' }, { k: 'protocol_item', l: 'Protocol item' },
+        { k: 'finding', l: 'Temuan yang harus ditindaklanjuti', t: 'textarea', req: true, list: true, cls: 'wrap', render: r => clampText(r.finding) }, { k: 'recommendation', l: 'Rekomendasi', t: 'textarea' },
+        { k: 'risk_index', l: 'Risk index', ph: 'mis. 3D' }, { k: 'cap', l: 'Corrective Action Plan (CAP)', t: 'textarea', list: true, cls: 'wrap', render: r => clampText(r.cap) },
+        { k: 'pic', l: 'PIC', t: 'list', opts: KREF.PIC_LIST, list: true, w: '96px' },
         { k: 'target_date', l: 'Target date awal', t: 'date' }, { k: 'target_date_new', l: 'Target date perubahan', t: 'date' },
-        { k: '_target', l: 'Target', form: false, list: true, render: r => target(r) ? h('span', {}, fmtDate(target(r)), r.target_date_new ? ' (perp.)' : '', r.status !== 'CLOSED' && daysUntil(target(r)) >= 0 && daysUntil(target(r)) <= 30 ? h('small', { class: 'k-help' }, ` · ${daysUntil(target(r))} hari`) : '') : '' },
-        { k: 'progress_pct', l: 'Progres (%)', t: 'number', min: 0, max: 100, list: true, render: r => h('div', { title: r.progress || '' }, h('div', { class: 'bar' }, h('i', { style: { width: (r.progress_pct || 0) + '%' } })), h('small', {}, (r.progress_pct || 0) + '%')) },
+        { k: '_target', l: 'Target', form: false, list: true, cls: 'nowrap', w: '96px', render: r => { const t = target(r); if (!t) return ''; const d = daysUntil(t);
+          return h('span', {}, fmtDate(t), r.target_date_new ? h('span', { class: 'k-sub' }, 'diperpanjang') : '',
+            r.status !== 'CLOSED' && d >= 0 && d <= 30 ? h('span', { class: 'k-sub' }, `${d} hari lagi`) : ''); } },
+        { k: 'progress_pct', l: 'Progres', t: 'number', min: 0, max: 100, list: true, w: '84px', render: r => h('div', { title: r.progress || '' }, h('div', { class: 'bar' }, h('i', { style: { width: (r.progress_pct || 0) + '%' } })), h('small', {}, (r.progress_pct || 0) + '%')) },
         { k: 'progress', l: 'Progres s.d. saat ini', t: 'textarea' }, { k: 'justification', l: 'Justifikasi belum selesai', t: 'textarea' },
-        { k: 'status', l: 'Status', t: 'select', opts: ['OPEN', 'IN PROGRESS', 'PROPOSED CLOSED', 'CLOSED'], def: 'OPEN', list: true, render: r => badge(statusView(r), ST_CLS[statusView(r)]) },
+        { k: 'status', l: 'Status', t: 'select', opts: ['OPEN', 'IN PROGRESS', 'PROPOSED CLOSED', 'CLOSED'], def: 'OPEN', list: true, cls: 'nowrap', render: r => badge(statusView(r), ST_CLS[statusView(r)]) },
         { k: 'regulator_status', l: 'Status di dashboard regulator' }, { k: 'closed_at', l: 'Tanggal closed', t: 'date' }, { k: 'note', l: 'Keterangan', t: 'textarea' }
       ],
       rowActions: [
@@ -105,11 +117,23 @@
     const units = state.units.filter(u => rows.some(r => r.unit_id === u.id));
     const cnt = (list, s) => list.filter(r => statusView(r) === s).length;
     const sts = ['OPEN', 'IN PROGRESS', 'PROPOSED CLOSED', 'OVERDUE', 'CLOSED'];
+    const STAT_CLS = { OPEN: 'bad', 'IN PROGRESS': 'warn', 'PROPOSED CLOSED': 'info', OVERDUE: 'bad', CLOSED: 'ok' };
+    const FIELD_NAME = { KMP: 'Keamanan (KMP)', SMS: 'Keselamatan (SMS)', K3: 'K3', ATS: 'ATS', CNS: 'CNS', AFIS: 'AFIS', 170: 'CASR 170', 172: 'CASR 172', '-': 'Tanpa bidang' };
+    // angka: 0 diredupkan, selain 0 diberi warna status
+    const num = (n, cls) => n ? (cls ? badge(String(n), cls) : h('b', {}, n)) : h('span', { class: 'zero' }, '0');
+    const open = (l) => l.filter(r => statusView(r) !== 'CLOSED').length;
+    const colgroup = (first, n) => h('colgroup', {}, h('col', { style: { width: first } }), Array.from({ length: n }, () => h('col')));
+    const fields = Array.from(new Set(rows.map(r => r.field || '-')));
     c.append(h('div', { class: 'k-cards' }, sts.map(s => h('div', { class: 'k-card ' + (s === 'OVERDUE' ? 'bad' : s === 'CLOSED' ? 'ok' : '') }, h('div', { class: 'k-card-label' }, s), h('div', { class: 'k-card-value' }, cnt(rows, s))))),
-      h('div', { class: 'k-panel' }, h('h3', {}, 'Status temuan per lokasi'), h('table', { class: 'k-table' }, h('thead', {}, h('tr', {}, h('th', {}, 'Lokasi'), sts.map(s => h('th', {}, s)), h('th', {}, 'Total'))),
-        h('tbody', {}, units.map(u => { const l = rows.filter(r => r.unit_id === u.id); return h('tr', {}, h('td', {}, u.short_name), sts.map(s => h('td', { class: 'center' }, cnt(l, s) || '')), h('td', { class: 'center' }, h('b', {}, l.length))); })))),
-      h('div', { class: 'k-panel' }, h('h3', {}, 'Per bidang'), h('table', { class: 'k-table' }, h('thead', {}, h('tr', {}, h('th', {}, 'Bidang'), h('th', {}, 'Terbuka'), h('th', {}, 'Overdue'), h('th', {}, 'Closed'))),
-        h('tbody', {}, Array.from(new Set(rows.map(r => r.field || '-'))).map(f => { const l = rows.filter(r => (r.field || '-') === f); return h('tr', {}, h('td', {}, f), h('td', { class: 'center' }, l.filter(r => r.status !== 'CLOSED').length), h('td', { class: 'center' }, cnt(l, 'OVERDUE')), h('td', { class: 'center' }, cnt(l, 'CLOSED'))); })))));
+      h('div', { class: 'k-panel' }, h('h3', {}, 'Status temuan per lokasi'), h('div', { style: { overflowX: 'auto' } }, h('table', { class: 'k-table k-stat' }, colgroup('22%', sts.length + 1),
+        h('thead', {}, h('tr', {}, h('th', {}, 'Lokasi'), sts.map(s => h('th', {}, s)), h('th', {}, 'Total'))),
+        h('tbody', {}, units.length ? units.map(u => { const l = rows.filter(r => r.unit_id === u.id); return h('tr', {}, h('td', {}, u.short_name), sts.map(s => h('td', {}, num(cnt(l, s), STAT_CLS[s]))), h('td', {}, h('b', {}, l.length))); })
+          : h('tr', {}, h('td', { colspan: sts.length + 2, class: 'k-empty' }, 'Belum ada temuan.'))),
+        units.length > 1 ? h('tfoot', {}, h('tr', {}, h('td', {}, 'Total'), sts.map(s => h('td', {}, cnt(rows, s))), h('td', {}, rows.length))) : null))),
+      h('div', { class: 'k-panel' }, h('h3', {}, 'Per bidang'), h('div', { style: { overflowX: 'auto' } }, h('table', { class: 'k-table k-stat' }, colgroup('22%', 4),
+        h('thead', {}, h('tr', {}, h('th', {}, 'Bidang'), h('th', {}, 'Masih terbuka'), h('th', {}, 'Overdue'), h('th', {}, 'Closed'), h('th', {}, 'Total'))),
+        h('tbody', {}, fields.map(f => { const l = rows.filter(r => (r.field || '-') === f); return h('tr', {}, h('td', {}, FIELD_NAME[f] || f), h('td', {}, num(open(l), 'warn')), h('td', {}, num(cnt(l, 'OVERDUE'), 'bad')), h('td', {}, num(cnt(l, 'CLOSED'), 'ok')), h('td', {}, h('b', {}, l.length))); })),
+        fields.length > 1 ? h('tfoot', {}, h('tr', {}, h('td', {}, 'Total'), h('td', {}, open(rows)), h('td', {}, cnt(rows, 'OVERDUE')), h('td', {}, cnt(rows, 'CLOSED')), h('td', {}, rows.length))) : null))));
   } });
 
   // ---------- Program kerja KKS ----------

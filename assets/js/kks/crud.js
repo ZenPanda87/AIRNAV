@@ -21,7 +21,8 @@
       default: return String(v);
     }
   }
-  const textOf = (node) => node instanceof Node ? node.textContent : String(node ?? '');
+  // data-text (bila ada) = teks bersih untuk CSV/cetak, tanpa label tombol seperti "selengkapnya"
+  const textOf = (node) => node instanceof Node ? (node.dataset && node.dataset.text !== undefined ? node.dataset.text : node.textContent) : String(node ?? '');
 
   // ---------- Pembuat input ----------
   const toLocalDT = (v) => { if (!v) return ''; const d = new Date(v); const p = KKS.pad; return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -264,16 +265,20 @@
         rows.forEach((r, i) => {
           const tr = h('tr', { class: def.rowClass ? def.rowClass(r) || '' : '' }, h('td', { class: 'num' }, i + 1));
           fl.forEach(f => { const v = display(f, r[f.k], r); tr.append(h('td', { class: f.cls || '' }, v instanceof Node ? v : String(v))); });
-          const act = h('td', { class: 'k-actions' });
+          const btns = h('div', { class: 'k-act-wrap' });
           (def.rowActions || []).filter(a => (!a.perm || can(def.perm, a.perm, r.unit_id)) && (!a.show || a.show(r))).forEach(a =>
-            act.append(h('button', { class: 'k-btn k-btn-sm' + (a.cls ? ' ' + a.cls : ''), title: a.title || a.label, onclick: () => a.run(r, reload) }, a.label)));
-          act.append(h('button', { class: 'k-btn k-btn-sm', onclick: async () => { await (def.open ? def.open(r, reload) : openForm(def, r)); reload(); } }, can(def.perm, 'U', r.unit_id) ? 'Ubah' : 'Lihat'));
-          if (can(def.perm, 'D', r.unit_id) && def.noDelete !== true) act.append(h('button', { class: 'k-btn k-btn-sm k-btn-danger-o', onclick: () => del(r) }, 'Hapus'));
-          tr.append(act);
+            btns.append(h('button', { class: 'k-btn k-btn-sm' + (a.cls ? ' ' + a.cls : ''), title: a.title || a.label, onclick: () => a.run(r, reload) }, a.label)));
+          btns.append(h('button', { class: 'k-btn k-btn-sm', onclick: async () => { await (def.open ? def.open(r, reload) : openForm(def, r)); reload(); } }, can(def.perm, 'U', r.unit_id) ? 'Ubah' : 'Lihat'));
+          if (can(def.perm, 'D', r.unit_id) && def.noDelete !== true) btns.append(h('button', { class: 'k-btn k-btn-sm k-btn-danger-o', onclick: () => del(r) }, 'Hapus'));
+          tr.append(h('td', { class: 'k-actions' + (btns.children.length > 3 ? ' many' : '') }, btns));
           tb.append(tr);
         });
         tableBox.append(h('table', { class: 'k-table' },
-          h('thead', {}, h('tr', {}, h('th', { class: 'num' }, 'No'), fl.map(f => h('th', { class: /\bcenter\b/.test(f.cls || '') ? 'center' : null }, f.l)), h('th', {}, 'Aksi'))), tb));
+          h('thead', {}, h('tr', {}, h('th', { class: 'num' }, 'No'),
+            fl.map(f => h('th', { class: [/\bcenter\b/.test(f.cls || '') ? 'center' : /\bright\b/.test(f.cls || '') ? 'right' : '', /\bwrap\b/.test(f.cls || '') ? 'thwrap' : ''].join(' ').trim() || null, style: f.w ? { width: f.w, minWidth: f.w } : null }, f.l)),
+            h('th', { class: 'k-actions' }, 'Aksi'))), tb));
+        // Bila tabel lebih lebar dari layar, tumpuk tombol aksi (≥ 4 tombol) agar tidak terpotong di kanan
+        requestAnimationFrame(() => { const t = tableBox.querySelector('table.k-table'); if (t && t.scrollWidth > tableBox.clientWidth + 2) t.classList.add('stack'); });
         info.textContent = `${rows.length} data` + (rows.length !== st.rows.length ? ` (dari ${st.rows.length})` : '');
       }
       async function del(r) {

@@ -88,11 +88,36 @@ textarea.k-input { resize: vertical; }
 .k-table .num { width: 40px; text-align: center; color: var(--muted); }
 .k-table th.center, .k-table td.center { text-align: center; }
 .k-table .k-actions { white-space: nowrap; text-align: right; }
+.k-table th.k-actions { padding-right: 14px; }
+.k-table th.thwrap { white-space: normal; }
+.k-table th.right, .k-table td.right { text-align: right; }
 .k-table .k-actions .k-btn { margin-left: 4px; }
+.k-act-wrap { display: inline-flex; gap: 4px; justify-content: flex-end; }
+.k-act-wrap .k-btn { margin: 0 !important; }
+/* banyak tombol (≥ 4): susun bertumpuk agar tabel tidak melebar & tombol tidak terpotong */
+/* (kelas .stack dipasang otomatis oleh crud.js hanya bila tabel lebih lebar dari layar) */
+.k-table.stack td.k-actions.many { width: 104px; }
+.k-table.stack td.k-actions.many .k-act-wrap { display: inline-grid; grid-template-columns: 1fr; min-width: 92px; }
+.k-table.stack td.k-actions.many .k-act-wrap .k-btn { width: 100%; }
+.nowrap { white-space: nowrap; }
+.k-table td.nowrap { white-space: nowrap; }
+.k-table td.top-mid { vertical-align: top; }
+.k-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; cursor: pointer; }
+.k-clamp.open { -webkit-line-clamp: unset; display: block; }
+.k-clamp-more { display: block; margin-top: 2px; font-size: 11.5px; color: var(--primary, #0b4a8b); cursor: pointer; }
+.k-sub { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+/* tabel ringkasan (dashboard): kolom angka rata tengah, nol diredupkan */
+.k-table.k-stat { table-layout: fixed; }
+.k-table.k-stat th:not(:first-child), .k-table.k-stat td:not(:first-child) { text-align: center; }
+.k-table.k-stat td { vertical-align: middle; font-variant-numeric: tabular-nums; }
+.k-table.k-stat .zero { color: #cbd5e1; font-size: 14px; }
+.k-table.k-stat td { font-size: 14px; }
+.k-table.k-stat .k-badge { min-width: 30px; font-size: 13px; padding: 2px 9px; }
+.k-table.k-stat tfoot td { border-top: 2px solid var(--border); font-weight: 700; background: #f8fafc; }
 .k-table tr.row-danger td { background: #fff5f5; } .k-table tr.row-warn td { background: #fffbeb; } .k-table tr.row-ok td { background: #f0fdf4; }
 .k-table-info { color: var(--muted); font-size: 12px; margin-top: 6px; }
 .k-empty { padding: 28px; text-align: center; color: var(--muted); }
-.wrap { white-space: normal; min-width: 220px; }
+.wrap { white-space: normal; min-width: 200px; }
 .center { text-align: center; } .right { text-align: right; }
 
 /* ---------- Badge / alert / kartu ---------- */
@@ -159,7 +184,7 @@ textarea.k-input { resize: vertical; }
 .k-riskgrid td, .k-riskgrid th { border: 1px solid #fff; width: 54px; height: 38px; text-align: center; font-weight: 700; font-size: 12px; }
 .lv-LOW, .tol-ACCEPTABLE, .sl-RENDAH { background: #bbf7d0; } .lv-MEDIUM, .tol-TOLERABLE, .sl-MENENGAH-RENDAH { background: #fef08a; }
 .lv-HIGH, .sl-MENENGAH { background: #fdba74; } .lv-EXTREME, .tol-INTOLERABLE, .sl-MENENGAH-TINGGI { background: #fca5a5; } .sl-TINGGI { background: #ef4444; color: #fff; }
-.bar { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; min-width: 80px; }
+.bar { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; min-width: 60px; }
 .bar > i { display: block; height: 100%; background: var(--success); }
 
 /* ---------- Toast ---------- */
@@ -233,6 +258,12 @@ textarea.k-input { resize: vertical; }
   .k-table td.k-actions { flex-wrap: wrap; justify-content: flex-start; gap: 6px; padding-top: 8px; margin-top: 4px; border-top: 1px dashed var(--border); white-space: normal; }
   .k-table td.k-actions::before { display: none; }
   .k-table td.k-actions .k-btn { margin: 0; padding: 6px 10px; }
+  .k-act-wrap, .k-table.stack td.k-actions.many .k-act-wrap { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
+  .k-table.stack td.k-actions.many .k-act-wrap .k-btn { width: auto; }
+  .k-table.stack td.k-actions.many { width: auto; }
+  .k-table td.nowrap, .k-sub { white-space: normal; }
+  .k-table.k-stat { table-layout: auto; }
+  .k-table.k-stat td:not(:first-child) { text-align: left; }
   .k-table td[colspan]::before { display: none; }
   .wrap { min-width: 0; }
 
