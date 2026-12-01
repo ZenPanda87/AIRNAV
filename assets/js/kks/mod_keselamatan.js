@@ -205,7 +205,8 @@
       });
       let cum;
       if (k.key === 'AVAIL') { const v = per.map(p => p.value).filter(x => x !== null); cum = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
-      else if (t !== null) { const ev = per.reduce((a, p) => a + p.events, 0), tf = per.reduce((a, p) => a + p.traffic, 0); cum = tf ? ev / tf * 100000 : 0; }
+      // Sama dengan file "CAPAIAN KPI SAFETY RATE" pusat: kolom Jan–Des = AVERAGE(rasio bulanan), rasio bulanan = kejadian ÷ TOTAL traffic × 100.000
+      else if (t !== null) { const v = per.filter(p => p.traffic).map(p => p.value); cum = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; }
       return { ...k, target: t, per, cum, cumOk: cum === null || cum === undefined ? null : (k.pol === '<=' ? cum <= t : cum >= t) };
     });
     return { res, tr, occ, months, traffic };
@@ -215,7 +216,7 @@
     const box = h('div');
     const yIn = h('input', { class: 'k-input', type: 'number', value: year, onchange: e => { year = +e.target.value; load(); } });
     const mIn = h('select', { class: 'k-input', onchange: e => { month = +e.target.value; load(); } }, BULAN.map((b, i) => h('option', { value: i + 1, selected: i + 1 === month || null }, b)));
-    c.append(h('div', { class: 'k-intro' }, `KPI ${state.unit === 'ALL' ? 'klaster Tarakan (8 lokasi)' : KKS.unitName(state.unit)}. Lagging: rasio = kejadian dengan kontribusi ANS ÷ total traffic × 100.000 (tercapai bila ≤ target). Leading availability: rata-rata C/N/S/A (tercapai bila ≥ target). Tenggat: Lapman tgl 3, KPI tgl 5 (pusat menarik data tgl 6).`),
+    c.append(h('div', { class: 'k-intro' }, `KPI ${state.unit === 'ALL' ? 'klaster Tarakan (8 lokasi)' : KKS.unitName(state.unit)}. Lagging: rasio bulanan = kejadian dengan kontribusi ANS ÷ TOTAL traffic (DOM + INT: DEP, ARR, OVF) × 100.000; kumulatif = rata-rata rasio bulanan, sama dengan file Capaian KPI pusat (tercapai bila ≤ target). Leading availability: rata-rata C/N/S/A (tercapai bila ≥ target). Tenggat: Lapman tgl 3, KPI tgl 5 (pusat menarik data tgl 6).`),
       h('div', { class: 'k-toolbar' }, h('label', { class: 'k-inline' }, 'Tahun ', yIn), h('label', { class: 'k-inline' }, 's.d. bulan ', mIn)), box);
     actions.append(h('button', { class: 'k-btn', onclick: () => printKpi(false) }, 'Cetak capaian KPI'), h('button', { class: 'k-btn k-btn-primary', onclick: () => printKpi(true) }, 'Cetak Lapman'));
     let D = null;
