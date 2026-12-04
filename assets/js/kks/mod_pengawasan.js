@@ -75,7 +75,7 @@
       presets: () => params.event ? { event_id: params.event } : {},
       filters: { status: { label: 'Status', opts: ['OPEN', 'IN PROGRESS', 'PROPOSED CLOSED', 'CLOSED', 'OVERDUE'], get: statusView } },
       evidence: { domain: 'PENGAWASAN', module: 'TEMUAN', period: r => String(r.year || new Date().getFullYear()) }, rowLabel: r => r.pq_no || r.finding.slice(0, 40),
-      intro: 'Status: OPEN → IN PROGRESS (otomatis saat ada progres) → PROPOSED CLOSED → CLOSED. OVERDUE otomatis bila lewat target (awal/perubahan). Temuan dari APAR rusak, skor safety patrol ≤ 2, dan hasil testing keamanan masuk otomatis.',
+      intro: 'Status: OPEN → IN PROGRESS (otomatis saat ada progres) → PROPOSED CLOSED → CLOSED. OVERDUE otomatis bila lewat target (awal/perubahan). Temuan dari APAR rusak, HHMD yang FAIL pada checklist harian, dan hasil testing keamanan masuk otomatis.',
       rowClass: r => isOverdue(r) ? 'row-danger' : r.status === 'CLOSED' ? 'row-ok' : '',
       fields: [
         { k: 'event_id', l: 'Kegiatan pengawasan', t: 'ref', ref: { table: 'oversight_events', anyUnit: true, label: r => `${r.organizer} — ${r.title}`, order: ['start_date', false] }, list: false, csv: true, render: r => r.oversight_events ? `${r.oversight_events.organizer} — ${r.oversight_events.title}` : '' },
@@ -143,7 +143,7 @@
 
   /** Pilihan menu sumber realisasi otomatis. */
   function autoOpts() {
-    const o = [['APAR', 'Pemeriksaan APAR bulanan'], ['P3K', 'Checklist P3K bulanan'], ['PATROL', 'Safety patrol (status SELESAI)'], ['JSAWP', 'JSA & Izin Kerja (diajukan)'],
+    const o = [['APAR', 'Pemeriksaan APAR bulanan'], ['P3K', 'Checklist P3K bulanan'], ['JSAWP', 'JSA & Izin Kerja (diajukan)'],
       ['SAG', 'Rapat SAG'], ['EFFORT', 'Impor occurrence EFFORT'], ['OVERSIGHT', 'Kegiatan pengawasan (audit/inspeksi regulator)']];
     KREF.SEC_KINDS.forEach(k => o.push(['SEC:' + k, `Testing/inspeksi/audit keamanan — ${k}`]));
     Object.entries(KREF.ACTIVITY_KINDS).forEach(([d, ks]) => ks.filter(k => k !== 'Lainnya').forEach(k => o.push([`ACT:${d}:${k}`, `Kegiatan ${d === 'K3' ? 'K3' : d.toLowerCase()} — ${k}`])));
@@ -246,7 +246,7 @@
     const go = h('button', { class: 'k-btn k-btn-primary' }, 'Cetak / PDF');
     const m = modal({ title: `Laporan triwulan program kerja ${year}`, body: h('div', { class: 'k-form' },
       h('label', { class: 'k-field' }, h('span', {}, 'Triwulan'), qSel),
-      h('p', { class: 'k-help span-full' }, 'Realisasi diambil langsung dari menu yang terhubung (APAR, safety patrol, SAG, testing/audit/inspeksi keamanan, impor EFFORT, kegiatan pengawasan & kegiatan K3/keamanan) ditambah centang manual lewat tombol "Jadwal".')),
+      h('p', { class: 'k-help span-full' }, 'Realisasi diambil langsung dari menu yang terhubung (APAR, SAG, testing/audit/inspeksi keamanan, impor EFFORT, kegiatan pengawasan & kegiatan K3/keamanan) ditambah centang manual lewat tombol "Jadwal".')),
       footer: [h('button', { class: 'k-btn', onclick: () => m.close() }, 'Batal'), go] });
     go.onclick = async () => {
       go.disabled = true;

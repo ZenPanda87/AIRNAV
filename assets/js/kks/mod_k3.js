@@ -366,7 +366,8 @@
       cols: [{ l: 'Hari/Tanggal', v: r => fmtDate(r.date) }, { l: 'Koordinator', v: r => r.coordinator }, { l: 'Anggota', v: r => r.members || '' }, { l: 'Status', v: r => r.status }], rows: rows().slice().reverse(),
       after: h('p', {}, 'Catatan: koordinator bertanggung jawab atas pelaksanaan; berhalangan lapor ke MKKS; wajib APD (rompi); checklist dikembalikan maks. 17.00 WITA.') }) }]
   };
-  KKS.register({ id: 'patrol', title: 'Safety patrol', domain: 'K3', icon: '🦺', perm: 'PATROL', order: 15, render: KCRUD.page(patrolDef) });
+  // Menu safety patrol dilepas atas permintaan pengguna (04-12-2026); tabel & kode dibiarkan agar data lama tetap terbaca.
+  // KKS.register({ id: 'patrol', title: 'Safety patrol', domain: 'K3', icon: '🦺', perm: 'PATROL', order: 15, render: KCRUD.page(patrolDef) });
 
   async function printPatrol(s) {
     const res = check(await sb.from('patrol_results').select('*').eq('schedule_id', s.id));
@@ -442,7 +443,7 @@
     }
     show(s.areas[0]);
   }
-  KKS.register({ id: 'patrol-isi', title: 'Isi checklist safety patrol', domain: 'K3', perm: 'PATROL', hidden: true, render: patrolFillPage });
+  // KKS.register({ id: 'patrol-isi', title: 'Isi checklist safety patrol', domain: 'K3', perm: 'PATROL', hidden: true, render: patrolFillPage });
 
   // ======================= JSA & SURAT IZIN KERJA =======================
   const WP_BADGE = { DRAFT: '', DIAJUKAN: 'warn', DIPERIKSA: 'warn', BERLAKU: 'ok', DITOLAK: 'bad', SELESAI: 'info' };
@@ -611,7 +612,8 @@
         if (src === 'jsawp') { L.weeks = weeksOf(wp, 'date'); L.implemented = wp.length > 0; L.available = true; L.note = wp.length ? `${wp.length} pekerjaan ber-JSA/WP` : 'Tidak ada pekerjaan berisiko pada periode ini'; }
         if (src === 'apar') { L.weeks = weeksOf(apar, 'date'); L.implemented = apar.length > 0; L.note = `${new Set(apar.map(a => a.apar_id)).size} APAR diperiksa; ${apar.filter(a => a.result !== 'BAIK').length} perlu tindakan`; }
         if (src === 'p3k') { L.weeks = weeksOf(p3k, 'date'); L.implemented = p3k.length > 0; L.note = `${p3k.length} checklist kotak P3K`; }
-        if (src === 'patrol') { L.weeks = weeksOf(patrol, 'date'); L.implemented = patrol.length > 0; L.note = `${patrol.length} kali safety patrol`; }
+        // Menu safety patrol dilepas (04-12-2026): butir 18 diisi manual; data lama tetap dipakai bila ada.
+        if (src === 'patrol' && patrol.length) { L.weeks = weeksOf(patrol, 'date'); L.implemented = true; L.note = `${patrol.length} kali safety patrol`; }
         if (src === 'rapat') { const r = acts.filter(a => /rapat/i.test(a.kind)); L.weeks = weeksOf(r, 'date'); L.implemented = r.length > 0; L.note = r.length ? `${r.length} rapat` : 'Belum terlaksana'; }
         if (src === 'insiden' || src === 'kecelakaan') { const r = acts.filter(a => src === 'insiden' ? /insiden/i.test(a.kind) : /kecelakaan/i.test(a.kind)); L.weeks = weeksOf(r, 'date'); L.available = null; L.implemented = null; L.note = r.length ? `${r.length} kejadian` : 'Nihil (tidak ada kejadian)'; }
         if (src === 'apd') {

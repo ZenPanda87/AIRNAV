@@ -49,5 +49,19 @@
   }
   function table(opts) { doc({ ...opts, body: [opts.before || null, tableNode(opts.cols, opts.rows, opts), opts.after || null] }); }
 
-  window.KPRINT = { doc, table, tableNode, header, signBlock, signatories };
+  /** Cetak lembar-lembar formulir yang sudah jadi (tanpa kop standar), satu elemen = satu halaman A4. */
+  function pages(list, opts = {}) {
+    let root = document.getElementById('k-print');
+    if (!root) { root = h('div', { id: 'k-print' }); document.body.append(root); }
+    root.innerHTML = '';
+    if (!list.length) { KKS.toast('Tidak ada lembar untuk dicetak.', 'warning'); return; }
+    list.forEach((p, i) => { p.classList.add('f-page'); if (i === list.length - 1) p.classList.add('last'); root.append(p); });
+    let pg = document.getElementById('k-page-style');
+    if (!pg) { pg = h('style', { id: 'k-page-style' }); document.head.append(pg); }
+    pg.textContent = `@page { size: A4 ${opts.landscape ? 'landscape' : 'portrait'}; margin: 0; }`;
+    const imgs = Array.from(root.querySelectorAll('img'));
+    Promise.all(imgs.map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => setTimeout(() => window.print(), 80));
+  }
+
+  window.KPRINT = { doc, table, tableNode, header, signBlock, signatories, pages };
 })();

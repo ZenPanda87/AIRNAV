@@ -50,11 +50,19 @@
       card('Kotak P3K belum dicek', n, `dari ${boxes.length} kotak`, n ? 'warn' : 'ok', 'p3k-cek');
       if (n) todo.push([`Checklist P3K ${KKS.periodLabel(per)}: ${n} kotak belum dicek`, 'p3k-cek', 'warn']);
     });
-    if (can('PATROL', 'R')) await safe(async () => {
-      const [py, pm] = per.split('-').map(Number);
-      const s = check(await unitQ(sb.from('patrol_schedules').select('id,status,date').gte('date', per + '-01').lt('date', pm === 12 ? `${py + 1}-01-01` : `${py}-${KKS.pad(pm + 1)}-01`)));
-      card('Safety patrol bulan ini', s.filter(x => x.status === 'SELESAI').length + '/' + s.length, s.length ? 'selesai / terjadwal' : 'belum dijadwalkan', s.length ? '' : 'warn', 'patrol');
-      if (!s.length) todo.push(['Jadwal safety patrol bulan ini belum dibuat', 'patrol', 'warn']);
+    // Logbook keamanan hari ini (hanya untuk lokasi yang memakai logbook — sudah pernah mengisi)
+    if (can('SECLOG', 'R')) await safe(async () => {
+      const t = today();
+      const used = check(await unitQ(sb.from('sec_daily_logs').select('location').order('date', { ascending: false }).limit(50)));
+      if (!used.length) return;
+      const posts = Array.from(new Set(used.map(x => x.location)));
+      const [dl, hh] = await Promise.all([unitQ(sb.from('sec_daily_logs').select('location').eq('date', t)), unitQ(sb.from('sec_hhmd_daily').select('location,result').eq('date', t))]);
+      const done = new Set(check(dl).map(x => x.location));
+      const miss = posts.filter(p => !done.has(p));
+      card('Logbook keamanan hari ini', `${posts.length - miss.length}/${posts.length}`, 'pos sudah mengisi', miss.length ? 'warn' : 'ok', 'log-harian');
+      if (miss.length) todo.push([`Logbook harian belum diisi: ${miss.join(', ')}`, 'log-harian', 'warn']);
+      const fail = check(hh).filter(x => x.result === 'FAIL');
+      if (fail.length) todo.push([`HHMD FAIL hari ini: ${fail.map(x => x.location).join(', ')} — jangan dioperasikan, lakukan kalibrasi/perbaikan`, 'log-hhmd', 'bad']);
     });
     if (can('JSAWP', 'R')) await safe(async () => {
       const wp = check(await unitQ(sb.from('work_permits').select('id,status,end_at,ext1_until,ext2_until,title').in('status', ['DIAJUKAN', 'DIPERIKSA', 'BERLAKU'])));

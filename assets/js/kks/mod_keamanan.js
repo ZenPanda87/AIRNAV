@@ -100,8 +100,8 @@
   }
   KKS.register({ id: 'sec-kegiatan', title: 'Testing / inspeksi / audit', domain: 'KEAMANAN', icon: '🔐', perm: 'SECPROG', order: 61, render: KCRUD.page(actDef) });
 
-  // ---------- Logbook & prohibited item ----------
-  KKS.register({ id: 'sec-logbook', title: 'Logbook security', domain: 'KEAMANAN', icon: '📓', perm: 'SECLOG', order: 62, render: KCRUD.page({
+  // ---------- Logbook lama: menu dilepas 04-12-2026, diganti 3 logbook di mod_logbook.js (tabel lama tetap ada) ----------
+  if (false) KKS.register({ id: 'sec-logbook', title: 'Logbook security', domain: 'KEAMANAN', icon: '📓', perm: 'SECLOG', order: 62, render: KCRUD.page({
     id: 'sec-logbook', title: 'Logbook security', table: 'sec_logbook', perm: 'SECLOG', domain: 'KEAMANAN', itemName: 'catatan logbook', order: ['at', false], filters: { period: 'at' }, evidence: EV('SECLOG'),
     fields: [{ k: 'post', l: 'Pos', t: 'list', opts: ['Gedung Tower', 'Gedung APP/Admin', 'Pos GT', 'Pos GR'], def: 'Gedung Tower', req: true, list: true },
       { k: 'at', l: 'Waktu', t: 'datetime', req: true, list: true }, { k: 'shift', l: 'Shift', t: 'select', opts: ['Pagi', 'Siang', 'Malam'], list: true },
@@ -109,7 +109,7 @@
     presets: () => ({ at: new Date().toISOString() }),
     print: { title: 'LAPORAN SECURITY', sig: 'KEAMANAN' }
   }) });
-  KKS.register({ id: 'prohibited', title: 'Logbook prohibited item', domain: 'KEAMANAN', icon: '🚫', perm: 'SECLOG', order: 63, render: KCRUD.page({
+  if (false) KKS.register({ id: 'prohibited', title: 'Logbook prohibited item', domain: 'KEAMANAN', icon: '🚫', perm: 'SECLOG', order: 63, render: KCRUD.page({
     id: 'prohibited', title: 'Log book prohibited item — Daerah Keamanan Terkendali', table: 'prohibited_items', perm: 'SECLOG', domain: 'KEAMANAN', itemName: 'catatan prohibited item', order: ['date', false, 'time_in', false], filters: { period: 'date' },
     fields: [{ k: 'date', l: 'Tanggal', t: 'date', def: 'today', req: true, list: true }, { k: 'time_in', l: 'Jam masuk', t: 'time', list: true }, { k: 'time_out', l: 'Jam keluar', t: 'time', list: true },
       { k: 'person', l: 'Nama personel', req: true, list: true }, { k: 'activity', l: 'Kegiatan', list: true },
@@ -126,10 +126,10 @@
       { k: 'year_acq', l: 'Tahun perolehan', t: 'number', list: true }, { k: 'qty', l: 'Jumlah', t: 'number', def: 1, list: true },
       { k: 'cert_from', l: 'Sertifikasi mulai', t: 'date' }, { k: 'cert_until', l: 'Sertifikasi akhir', t: 'date', list: true }, { k: 'condition', l: 'Kondisi', t: 'list', opts: ['Baik', 'Rusak ringan', 'Rusak berat', 'Tidak ada'], list: true },
       { k: 'location', l: 'Lokasi', list: true }, { k: 'note', l: 'Keterangan', t: 'textarea' }],
-    rowActions: [{ label: 'Checklist HHMD', show: r => r.kind === 'HHMD', run: r => KKS.go('hhmd', { facility: r.id }) }],
+    rowActions: [{ label: 'Checklist HHMD', show: r => r.kind === 'HHMD', run: () => KKS.go('log-hhmd') }],
     print: { title: 'DATA FASILITAS KEAMANAN', sig: 'KEAMANAN' }
   }) });
-  KKS.register({ id: 'hhmd', title: 'Checklist HHMD', domain: 'KEAMANAN', icon: '🔦', perm: 'SECFAC', order: 65, render: (c, p, a) => KCRUD.page({
+  if (false) KKS.register({ id: 'hhmd', title: 'Checklist HHMD', domain: 'KEAMANAN', icon: '🔦', perm: 'SECFAC', order: 65, render: (c, p, a) => KCRUD.page({
     id: 'hhmd', title: 'Checklist pengujian & pemeliharaan HHMD', table: 'hhmd_checks', perm: 'SECFAC', domain: 'KEAMANAN', itemName: 'checklist HHMD', order: ['date', false], filters: { period: 'date' },
     select: '*, sec_facilities(kind, brand_type, location)', query: q => p.facility ? q.eq('facility_id', p.facility) : q, presets: () => p.facility ? { facility_id: p.facility } : {},
     intro: 'Format FKP-P3UK-3: kriteria utama & penunjang, kesimpulan terpenuhi/tidak, petugas pagi/malam, diketahui MKKS.',
