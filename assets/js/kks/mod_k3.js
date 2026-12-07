@@ -586,7 +586,7 @@
     const box = h('div');
     const ySel = h('select', { class: 'k-input', onchange: e => { year = +e.target.value; load(); } }); for (let y = now.getFullYear() + 1; y >= now.getFullYear() - 4; y--) ySel.append(h('option', { value: y, selected: y === year || null }, y));
     const qSel = h('select', { class: 'k-input', onchange: e => { q = +e.target.value; load(); } }, [1, 2, 3, 4].map(x => h('option', { value: x, selected: x === q || null }, 'TW ' + ROMAWI[x - 1])));
-    c.append(h('div', { class: 'k-intro' }, 'Evaluasi Periodik Kepatuhan Program SMK3 — 20 butir. Tombol "Isi otomatis dari data" mengambil minggu pelaksanaan JSA/WP, APAR, P3K, safety patrol, rapat tim K3, ketersediaan APD (existing vs ideal) & kejadian. Tenggat kirim: tanggal 10 setelah triwulan berakhir.'),
+    c.append(h('div', { class: 'k-intro' }, 'Evaluasi Periodik Kepatuhan Program SMK3 — 20 butir. Tombol "Isi otomatis dari data" mengambil minggu pelaksanaan JSA/WP, APAR, P3K, rapat tim K3, ketersediaan APD (existing vs ideal) & kejadian. Tenggat kirim: tanggal 10 setelah triwulan berakhir.'),
       h('div', { class: 'k-toolbar' }, h('label', { class: 'k-inline' }, 'Tahun ', ySel), h('label', { class: 'k-inline' }, 'Triwulan ', qSel)), box);
     let ev = null;
     const months = () => [0, 1, 2].map(i => (q - 1) * 3 + i + 1);

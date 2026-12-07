@@ -12,7 +12,7 @@
       { sel: '#search-master', title: 'Cari & saring', text: 'Cari nama/kode alat; saring status stok (aman, menipis, habis); ekspor ke Excel/CSV.' },
       { sel: '#tab-rekap .table-responsive', title: 'Daftar stok', text: 'Stok awal, masuk, keluar & sisa per alat. Status menipis/habis diberi warna.' },
       { sel: '.nav-tabs', title: 'Tab menu', text: 'Barang Masuk & Keluar (perlu login petugas), Riwayat Mutasi, dan Laporan & Cetak. Di HP, menu ada di bawah layar.' },
-      { sel: 'a.btn-kks', title: 'Sistem KKS Terpadu', text: 'Masuk ke sistem lengkap: APAR, P3K, safety patrol, JSA, temuan, KPI, keamanan (wajib login).' },
+      { sel: 'a.btn-kks', title: 'Sistem KKS Terpadu', text: 'Masuk ke sistem lengkap: APAR, P3K, JSA, logbook keamanan, temuan, KPI, keamanan (wajib login).' },
       { sel: '#btn-login, #admin-user-box', title: 'Login petugas', text: 'Login untuk menambah alat & mencatat barang masuk/keluar.' }
     ],
     'tab-masuk': [

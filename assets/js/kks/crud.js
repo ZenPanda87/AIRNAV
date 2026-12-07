@@ -275,7 +275,7 @@
         });
         tableBox.append(h('table', { class: 'k-table' },
           h('thead', {}, h('tr', {}, h('th', { class: 'num' }, 'No'),
-            fl.map(f => h('th', { class: [/\bcenter\b/.test(f.cls || '') ? 'center' : /\bright\b/.test(f.cls || '') ? 'right' : '', /\bwrap\b/.test(f.cls || '') ? 'thwrap' : ''].join(' ').trim() || null, style: f.w ? { width: f.w, minWidth: f.w } : null }, f.l)),
+            fl.map(f => h('th', { class: [/\bcenter\b/.test(f.cls || '') ? 'center' : /\bright\b/.test(f.cls || '') ? 'right' : '', /\bwrap\b/.test(f.cls || '') ? 'thwrap' : ''].join(' ').trim() || null, style: f.w ? { width: f.w, minWidth: f.w } : null }, f.ll || f.l)),  // f.ll = label singkat untuk judul kolom tabel
             h('th', { class: 'k-actions' }, 'Aksi'))), tb));
         // Bila tabel lebih lebar dari layar, tumpuk tombol aksi (≥ 4 tombol) agar tidak terpotong di kanan
         requestAnimationFrame(() => { const t = tableBox.querySelector('table.k-table'); if (t && t.scrollWidth > tableBox.clientWidth + 2) t.classList.add('stack'); });
